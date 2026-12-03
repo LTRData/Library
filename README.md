@@ -175,3 +175,10 @@ LTRData Library is distributed under the [MIT License](LICENSE). See
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for embedded third-party source,
 attribution requirements, and additional context for dependency-license findings
 reported by automated scanners such as FOSSA.
+
+## Developer documentation
+
+- [Build and test instructions](BUILD.md)
+- [Architecture](ARCHITECTURE.md)
+- [Contributing](CONTRIBUTING.md)
+- [AI coding agent instructions](AGENTS.md)
