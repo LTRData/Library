@@ -323,7 +323,8 @@ public static class SpanSplitExtensions
         } while (!chars.IsEmpty);
     }
 
-#if !NET9_0_OR_GREATER
+    // The .NET 9 split extensions return ranges. Existing binaries still expect
+    // the token enumerators below, so keep the methods without extension lookup.
     /// <summary>
     /// Returns an enumerator for each delimited token in a span of characters
     /// </summary>
@@ -333,7 +334,11 @@ public static class SpanSplitExtensions
     /// <returns>Reference enumerator</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Obsolete("This extension method will be renamed to TokenEnum. Use the new name instead to avoid collision with new .NET 9+ extension methods with the same name.")]
-    public static StringSplitByCharEnumerator Split(this ReadOnlySpan<char> chars, char delimiter, StringSplitOptions options = StringSplitOptions.None)
+    public static StringSplitByCharEnumerator Split(
+#if !NET9_0_OR_GREATER
+        this
+#endif
+        ReadOnlySpan<char> chars, char delimiter, StringSplitOptions options = StringSplitOptions.None)
         => chars.TokenEnum(delimiter, options);
 
     /// <summary>
@@ -345,7 +350,11 @@ public static class SpanSplitExtensions
     /// <returns>Reference enumerator</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Obsolete("This extension method will be renamed to TokenEnum. Use the new name instead to avoid collision with new .NET 9+ extension methods with the same name.")]
-    public static StringSplitByStringEnumerator Split(this ReadOnlySpan<char> chars, ReadOnlySpan<char> delimiter, StringSplitOptions options = StringSplitOptions.None)
+    public static StringSplitByStringEnumerator Split(
+#if !NET9_0_OR_GREATER
+        this
+#endif
+        ReadOnlySpan<char> chars, ReadOnlySpan<char> delimiter, StringSplitOptions options = StringSplitOptions.None)
         => chars.TokenEnum(delimiter, options);
 
     /// <summary>
@@ -357,7 +366,11 @@ public static class SpanSplitExtensions
     /// <returns>Reference enumerator</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Obsolete("This extension method will be renamed to TokenEnumReverse. Use the new name instead to avoid collision with new .NET 9+ extension methods with the same name.")]
-    public static StringSplitByCharEnumerator SplitReverse(this ReadOnlySpan<char> chars, char delimiter, StringSplitOptions options = StringSplitOptions.None)
+    public static StringSplitByCharEnumerator SplitReverse(
+#if !NET9_0_OR_GREATER
+        this
+#endif
+        ReadOnlySpan<char> chars, char delimiter, StringSplitOptions options = StringSplitOptions.None)
         => chars.TokenEnumReverse(delimiter, options);
 
     /// <summary>
@@ -369,7 +382,11 @@ public static class SpanSplitExtensions
     /// <returns>Reference enumerator</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [Obsolete("This extension method will be renamed to TokenEnumReverse. Use the new name instead to avoid collision with new .NET 9+ extension methods with the same name.")]
-    public static StringSplitByStringEnumerator SplitReverse(this ReadOnlySpan<char> chars, ReadOnlySpan<char> delimiter, StringSplitOptions options = StringSplitOptions.None)
+    public static StringSplitByStringEnumerator SplitReverse(
+#if !NET9_0_OR_GREATER
+        this
+#endif
+        ReadOnlySpan<char> chars, ReadOnlySpan<char> delimiter, StringSplitOptions options = StringSplitOptions.None)
         => chars.TokenEnumReverse(delimiter, options);
 
     /// <summary>
@@ -380,7 +397,11 @@ public static class SpanSplitExtensions
     /// <param name="options"><see cref="StringSplitOptions"/> options to apply to search</param>
     /// <returns>Iterator</returns>
     [Obsolete("This extension method will be renamed to TokenEnum. Use the new name instead to avoid collision with new .NET 9+ extension methods with the same name.")]
-    public static IEnumerable<ReadOnlyMemory<char>> Split(this ReadOnlyMemory<char> chars, char delimiter, StringSplitOptions options = StringSplitOptions.None)
+    public static IEnumerable<ReadOnlyMemory<char>> Split(
+#if !NET9_0_OR_GREATER
+        this
+#endif
+        ReadOnlyMemory<char> chars, char delimiter, StringSplitOptions options = StringSplitOptions.None)
         => chars.TokenEnum(delimiter, options);
 
     /// <summary>
@@ -392,7 +413,11 @@ public static class SpanSplitExtensions
     /// <param name="options"><see cref="StringSplitOptions"/> options to apply to search</param>
     /// <returns>Iterator</returns>
     [Obsolete("This extension method will be renamed to TokenEnum. Use the new name instead to avoid collision with new .NET 9+ extension methods with the same name.")]
-    public static IEnumerable<ReadOnlyMemory<char>> Split(this ReadOnlyMemory<char> chars, char delimiter1, char delimiter2, StringSplitOptions options = StringSplitOptions.None)
+    public static IEnumerable<ReadOnlyMemory<char>> Split(
+#if !NET9_0_OR_GREATER
+        this
+#endif
+        ReadOnlyMemory<char> chars, char delimiter1, char delimiter2, StringSplitOptions options = StringSplitOptions.None)
         => chars.TokenEnum(delimiter1, delimiter2, options);
 
     /// <summary>
@@ -403,7 +428,11 @@ public static class SpanSplitExtensions
     /// <param name="options"><see cref="StringSplitOptions"/> options to apply to search</param>
     /// <returns>Iterator</returns>
     [Obsolete("This extension method will be renamed to TokenEnumReverse. Use the new name instead to avoid collision with new .NET 9+ extension methods with the same name.")]
-    public static IEnumerable<ReadOnlyMemory<char>> SplitReverse(this ReadOnlyMemory<char> chars, char delimiter, StringSplitOptions options = StringSplitOptions.None)
+    public static IEnumerable<ReadOnlyMemory<char>> SplitReverse(
+#if !NET9_0_OR_GREATER
+        this
+#endif
+        ReadOnlyMemory<char> chars, char delimiter, StringSplitOptions options = StringSplitOptions.None)
         => chars.TokenEnumReverse(delimiter, options);
 
     /// <summary>
@@ -414,7 +443,11 @@ public static class SpanSplitExtensions
     /// <param name="options"><see cref="StringSplitOptions"/> options to apply to search</param>
     /// <returns>Iterator</returns>
     [Obsolete("This extension method will be renamed to TokenEnum. Use the new name instead to avoid collision with new .NET 9+ extension methods with the same name.")]
-    public static IEnumerable<ReadOnlyMemory<char>> Split(this ReadOnlyMemory<char> chars, ReadOnlyMemory<char> delimiter, StringSplitOptions options = StringSplitOptions.None)
+    public static IEnumerable<ReadOnlyMemory<char>> Split(
+#if !NET9_0_OR_GREATER
+        this
+#endif
+        ReadOnlyMemory<char> chars, ReadOnlyMemory<char> delimiter, StringSplitOptions options = StringSplitOptions.None)
         => chars.TokenEnum(delimiter, options);
 
     /// <summary>
@@ -425,7 +458,11 @@ public static class SpanSplitExtensions
     /// <param name="options"><see cref="StringSplitOptions"/> options to apply to search</param>
     /// <returns>Iterator</returns>
     [Obsolete("This extension method will be renamed to TokenEnumReverse. Use the new name instead to avoid collision with new .NET 9+ extension methods with the same name.")]
-    public static IEnumerable<ReadOnlyMemory<char>> SplitReverse(this ReadOnlyMemory<char> chars, ReadOnlyMemory<char> delimiter, StringSplitOptions options = StringSplitOptions.None)
+    public static IEnumerable<ReadOnlyMemory<char>> SplitReverse(
+#if !NET9_0_OR_GREATER
+        this
+#endif
+        ReadOnlyMemory<char> chars, ReadOnlyMemory<char> delimiter, StringSplitOptions options = StringSplitOptions.None)
         => chars.TokenEnumReverse(delimiter, options);
 
     /// <summary>
@@ -437,9 +474,12 @@ public static class SpanSplitExtensions
     /// <param name="comparison">Comparison used when searching for delimiters</param>
     /// <returns>Iterator</returns>
     [Obsolete("This extension method will be renamed to TokenEnum. Use the new name instead to avoid collision with new .NET 9+ extension methods with the same name.")]
-    public static IEnumerable<ReadOnlyMemory<char>> Split(this ReadOnlyMemory<char> chars, ReadOnlyMemory<char> delimiter, StringSplitOptions options, StringComparison comparison)
-        => chars.TokenEnum(delimiter, options, comparison);
+    public static IEnumerable<ReadOnlyMemory<char>> Split(
+#if !NET9_0_OR_GREATER
+        this
 #endif
+        ReadOnlyMemory<char> chars, ReadOnlyMemory<char> delimiter, StringSplitOptions options, StringComparison comparison)
+        => chars.TokenEnum(delimiter, options, comparison);
 }
 
 #endif

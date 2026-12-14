@@ -19,6 +19,7 @@
   <Project Path="LTRData.Web/LTRData.Web.csproj" />
   <Project Path="LTRData.WebServerUtils/LTRData.WebServerUtils.csproj" Id="ed07f4d2-6c0c-4191-ab9c-1f50ab45662b" />
   <Project Path="LTRData.Xml/LTRData.Xml.csproj" />
+  <Project Path="Tests.LegacyConsumer/Tests.LegacyConsumer.csproj" />
   <Project Path="Tests/Tests.csproj" />
   <Project Path="Rendering.Tests/Rendering.Tests.csproj" />
 </Solution>

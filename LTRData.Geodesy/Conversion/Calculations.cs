@@ -92,7 +92,6 @@ public static class Calculations
             .AddMilliseconds(totalMs);
     }
 
-#if  !NETCOREAPP && !NETSTANDARD2_1_OR_GREATER
     /// <summary>
     /// Clamps a value between the specified minimum and maximum inclusive bounds.
     /// Works as a replacement for Math.Clamp on older .NET versions.
@@ -111,7 +110,6 @@ public static class Calculations
 
         return value;
     }
-#endif
 
     public const double J2000 = 2451545.0; // JD at 2000-01-01 12:00:00 UTC
 

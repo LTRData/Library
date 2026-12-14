@@ -212,7 +212,11 @@ public static class StringFormatting
 
 #endif
 
-#if NETFRAMEWORK || (NETSTANDARD && !NETSTANDARD2_1_OR_GREATER)
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP
+    /// <summary>Encodes the specified substring.</summary>
+    public static byte[] GetBytes(this Encoding encoding, string s, int index, int count)
+        => encoding.GetBytes(s, index, count);
+#else
 
     /// <summary>
     /// </summary>

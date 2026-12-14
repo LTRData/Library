@@ -61,6 +61,35 @@ These are compilation targets, not a guarantee that every API is available on
 every framework or operating system. Conditional compilation and dependencies
 vary by target; consult the linked project files and the API you intend to use.
 
+### Compatibility extensions
+
+With C# 14 or later, import `LTRData.Extensions.Compatibility` to use common
+argument and disposal checks on older targets.
+
+```csharp
+using System;
+using LTRData.Extensions.Compatibility;
+
+static void CheckIndex(string? text, int index)
+{
+    ArgumentNullException.ThrowIfNull(text);
+    ArgumentOutOfRangeException.ThrowIfNegative(index);
+    ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(index, text.Length);
+}
+```
+
+The compiler prefers matching framework members. The fallback sign and zero
+checks support comparable numeric structs whose default value is zero. They
+use `IComparable<T>` so they can also run on frameworks without generic math.
+
+A library compiled against an older target can load a newer package assembly
+in the host application. The newer assembly retains the static methods used
+by that library. Where the framework supplies competing extensions such as
+`Prepend` or `MinBy`, only the older targets expose the fallback through
+extension syntax. For token-based splitting, use `TokenEnum` or `TokenEnumReverse`.
+
+### Platform dependencies
+
 - The modern expression and plotting code is independent of a graphics backend.
   Rendering through SkiaSharp requires compatible native assets and fonts. Linux
   applications need the matching Linux native package; FreeBSD native deployment
