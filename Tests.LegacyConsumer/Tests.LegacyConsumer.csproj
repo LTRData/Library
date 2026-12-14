@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Force the test assembly to load these calls against a newer library asset. -->
+    <TargetFrameworks>net46;netstandard2.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Tests" />
+    <ProjectReference Include="..\LTRData.Extensions\LTRData.Extensions.csproj" />
+    <ProjectReference Include="..\LTRData.Geodesy\LTRData.Geodesy.csproj" />
+    <ProjectReference Include="..\LTRData.Net\LTRData.Net.csproj" Condition="'$(TargetFramework)' == 'netstandard2.0'" />
+  </ItemGroup>
+</Project>
