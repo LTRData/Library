@@ -65,6 +65,13 @@ public abstract class Position
 
         return ParseValueFromDmsString(negativechar, direction, degrees, minutes, seconds);
     }
+
+    // These overloads are part of the binary contract with derived classes built for .NET Standard 2.0.
+    protected static double ParseValueFromDmString(string value, char negativechar) =>
+        ParseValueFromDmString(value.AsSpan(), negativechar);
+
+    protected static double ParseValueFromDmsString(string value, char negativechar) =>
+        ParseValueFromDmsString(value.AsSpan(), negativechar);
 #else
     protected static double ParseValueFromDmString(string value, char negativechar)
     {
@@ -114,13 +121,13 @@ public abstract class Position
 
     protected static double ParseValueFromDmsString(char negativechar, char direction, ReadOnlySpan<char> degrees, ReadOnlySpan<char> minutes, ReadOnlySpan<char> seconds) =>
         ParseValueFromDms(negativechar, direction, byte.Parse(degrees), byte.Parse(minutes), double.Parse(seconds, provider: NumberFormatInfo.InvariantInfo));
-#else
+#endif
+
     protected static double ParseValueFromDmString(char negativechar, char direction, string degrees, string minutes) =>
         ParseValueFromDm(negativechar, direction, byte.Parse(degrees), double.Parse(minutes, NumberFormatInfo.InvariantInfo));
 
     protected static double ParseValueFromDmsString(char negativechar, char direction, string degrees, string minutes, string seconds) =>
         ParseValueFromDms(negativechar, direction, byte.Parse(degrees), byte.Parse(minutes), double.Parse(seconds, NumberFormatInfo.InvariantInfo));
-#endif
 
     protected static double ParseValueFromDm(char negativechar, char direction, byte degrees, double minutes)
     {
@@ -318,7 +325,19 @@ public abstract class Position
     public virtual void WriteXml(XmlWriter writer) => writer.WriteRaw(ToWKT());
 
 #if NETCOREAPP || NETSTANDARD2_1_OR_GREATER
-    public abstract void FromWKT(ReadOnlySpan<char> wkt);
+    /// <summary>Reads well-known text. Derived classes must override at least one FromWKT overload.</summary>
+    public virtual void FromWKT(ReadOnlySpan<char> wkt)
+    {
+        // Older subclasses only implement the string overload. Check its virtual
+        // target to avoid a loop if a new subclass overrides neither overload.
+        Action<string> parse = FromWKT;
+        if (parse.Method.DeclaringType == typeof(Position))
+        {
+            throw new NotSupportedException("A position must override at least one FromWKT overload.");
+        }
+
+        parse(wkt.ToString());
+    }
 
     public virtual void FromWKT(string wkt) => FromWKT(wkt.AsSpan());
 #else
