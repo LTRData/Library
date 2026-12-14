@@ -3,6 +3,7 @@ using LTRData.Extensions.Compatibility;
 using LTRData.Extensions.Formatting;
 using LTRData.Extensions.Split;
 using LTRData.Geodesy.Positions;
+using System.Collections.Specialized;
 using System.Runtime.CompilerServices;
 using Xunit;
 
@@ -93,6 +94,14 @@ public class CrossTargetCompatibilityTests
         Assert.True(tokens.MoveNext());
         Assert.Equal(0..3, tokens.Current);
 #endif
+    }
+
+    [Fact]
+    public void FrameworkCollectionLookupIsCallableOnTheHost()
+    {
+        var values = new NameValueCollection { { "item", "one" }, { "item", "two" } };
+        Assert.Equal("one,two", WebExtensions.Get(values, "item"));
+        Assert.Null(WebExtensions.Get(values, "missing"));
     }
 
     [Fact]

@@ -20,7 +20,9 @@ public static class WebExtensions
     public static void AppendHeader(this System.Web.HttpResponse response, string key, string value) => response.Headers.Add(key, value);
 
     public static void AppendHeader(this System.Web.HttpResponse response, string key, DateTime value) => response.Headers.Add(key, value.ToUniversalTime().ToString("R"));
-
+#else
+    /// <summary>Retains the .NET Framework entry point for callers that read a value by name.</summary>
+    public static string? Get(this NameValueCollection dict, string key) => dict[key];
 #endif
 
 #if NET5_0_OR_GREATER
