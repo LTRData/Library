@@ -1,5 +1,6 @@
 ﻿#if NET46_OR_GREATER || NETSTANDARD || NETCOREAPP
 
+using LTRData.Extensions.Compatibility;
 using System;
 using System.Buffers;
 using System.Runtime.InteropServices;
@@ -14,38 +15,17 @@ internal sealed class SafeBufferMemoryManager<T>(SafeBuffer safeBuffer, bool own
 
     public override unsafe Span<T> GetSpan()
     {
-#if NET7_0_OR_GREATER
         ObjectDisposedException.ThrowIf(_disposed || safeBuffer.IsClosed, this);
-#else
-        if (_disposed || safeBuffer.IsClosed)
-        {
-            throw new ObjectDisposedException(nameof(SafeBufferMemoryManager<T>));
-        }
-#endif
 
         return new((T*)safeBuffer.DangerousGetHandle(), Count);
     }
 
     public override unsafe MemoryHandle Pin(int elementIndex = 0)
     {
-#if NET7_0_OR_GREATER
         ObjectDisposedException.ThrowIf(_disposed || safeBuffer.IsClosed, this);
-#else
-        if (_disposed || safeBuffer.IsClosed)
-        {
-            throw new ObjectDisposedException(nameof(SafeBufferMemoryManager<T>));
-        }
-#endif
 
-#if NET8_0_OR_GREATER
         ArgumentOutOfRangeException.ThrowIfNegative(elementIndex);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(elementIndex, Count);
-#else
-        if (elementIndex < 0 || elementIndex >= Count)
-        {
-            throw new ArgumentOutOfRangeException(nameof(elementIndex));
-        }
-#endif
 
         byte* pointer = null;
 
