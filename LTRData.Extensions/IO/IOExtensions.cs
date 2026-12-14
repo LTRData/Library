@@ -24,7 +24,23 @@ public static class IOExtensions
     public static bool IsWindows { get; } = true;
 #endif
 
-#if (NET45_OR_GREATER || NETSTANDARD || NETCOREAPP) && !NET7_0_OR_GREATER
+#if NET7_0_OR_GREATER
+    /// <summary>Reads a line, preserving the original Task return type.</summary>
+    public static Task<string?> ReadLineAsync(this TextReader reader, CancellationToken cancellationToken)
+        => reader.ReadLineAsync(cancellationToken).AsTask();
+
+    /// <summary>Reads into the specified part of the array.</summary>
+    public static Task<int> ReadAsync(this TextReader reader, char[] buffer, int index, int count, CancellationToken cancellationToken)
+        => reader.ReadAsync(buffer.AsMemory(index, count), cancellationToken).AsTask();
+
+    /// <summary>Writes the characters and the line terminator.</summary>
+    public static Task WriteLineAsync(this TextWriter writer, ReadOnlyMemory<char> str, CancellationToken cancellationToken)
+        => writer.WriteLineAsync(str, cancellationToken);
+
+    /// <summary>Writes the characters to the text writer.</summary>
+    public static Task WriteAsync(this TextWriter writer, ReadOnlyMemory<char> str, CancellationToken cancellationToken)
+        => writer.WriteAsync(str, cancellationToken);
+#elif NET45_OR_GREATER || NETSTANDARD || NETCOREAPP
     /// <summary>
     /// </summary>
     /// <param name="reader"></param>
@@ -87,7 +103,11 @@ public static class IOExtensions
     }
 #endif
 
-#if (NET45_OR_GREATER || NETSTANDARD || NETCOREAPP) && !NET8_0_OR_GREATER
+#if NET8_0_OR_GREATER
+    /// <summary>Flushes the text writer asynchronously.</summary>
+    public static Task FlushAsync(this TextWriter writer, CancellationToken cancellationToken)
+        => writer.FlushAsync(cancellationToken);
+#elif NET45_OR_GREATER || NETSTANDARD || NETCOREAPP
     /// <summary>
     /// </summary>
     /// <param name="writer"></param>

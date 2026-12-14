@@ -75,7 +75,7 @@ public static class BufferExtensions
 
 #endif
 
-#if NET45_OR_GREATER || NETSTANDARD || (NETCOREAPP && !NET7_0_OR_GREATER)
+#if NET45_OR_GREATER || NETSTANDARD || NETCOREAPP
     /// <summary>
     /// Returns a read-only wrapper for a dictionary
     /// </summary>
@@ -83,7 +83,11 @@ public static class BufferExtensions
     /// <typeparam name="TValue"></typeparam>
     /// <param name="dictionary"></param>
     /// <returns></returns>
+#if NET7_0_OR_GREATER
+    public static ReadOnlyDictionary<TKey, TValue> AsReadOnly<TKey, TValue>(IDictionary<TKey, TValue> dictionary) where TKey : notnull
+#else
     public static ReadOnlyDictionary<TKey, TValue> AsReadOnly<TKey, TValue>(this IDictionary<TKey, TValue> dictionary) where TKey : notnull
+#endif
         => new(dictionary);
 #endif
 
@@ -290,7 +294,36 @@ public static class BufferExtensions
         return result;
     }
 
-#if !NET6_0_OR_GREATER
+#if NET6_0_OR_GREATER
+    // Keep the static entry points for previously compiled callers. Only the framework
+    // methods participate in extension lookup when both assemblies provide them.
+    /// <summary>Trims the start of the character memory.</summary>
+    public static ReadOnlyMemory<char> TrimStart(ReadOnlyMemory<char> str) => str.TrimStart();
+
+    /// <summary>Trims the end of the character memory.</summary>
+    public static ReadOnlyMemory<char> TrimEnd(ReadOnlyMemory<char> str) => str.TrimEnd();
+
+    /// <summary>Trims both ends of the character memory.</summary>
+    public static ReadOnlyMemory<char> Trim(ReadOnlyMemory<char> str) => str.Trim();
+
+    /// <summary>Trims the start of the character memory.</summary>
+    public static ReadOnlyMemory<char> TrimStart(ReadOnlyMemory<char> str, char chr) => str.TrimStart(chr);
+
+    /// <summary>Trims the end of the character memory.</summary>
+    public static ReadOnlyMemory<char> TrimEnd(ReadOnlyMemory<char> str, char chr) => str.TrimEnd(chr);
+
+    /// <summary>Trims both ends of the character memory.</summary>
+    public static ReadOnlyMemory<char> Trim(ReadOnlyMemory<char> str, char chr) => str.Trim(chr);
+
+    /// <summary>Trims the start of the character memory.</summary>
+    public static ReadOnlyMemory<char> TrimStart(ReadOnlyMemory<char> str, ReadOnlySpan<char> chrs) => str.TrimStart(chrs);
+
+    /// <summary>Trims the end of the character memory.</summary>
+    public static ReadOnlyMemory<char> TrimEnd(ReadOnlyMemory<char> str, ReadOnlySpan<char> chrs) => str.TrimEnd(chrs);
+
+    /// <summary>Trims both ends of the character memory.</summary>
+    public static ReadOnlyMemory<char> Trim(ReadOnlyMemory<char> str, ReadOnlySpan<char> chrs) => str.Trim(chrs);
+#else
     /// <summary>
     /// Returns character memory block beyond whitespace characters
     /// </summary>
@@ -343,13 +376,13 @@ public static class BufferExtensions
         => str.TrimStart(chr).TrimEnd(chr);
 
     /// <summary>
-    /// Returns character memory block beyond given trim haracter
+    /// Returns character memory block beyond given trim character
     /// </summary>
     /// <param name="str">Character memory block</param>
     /// <param name="chrs">String to trim</param>
     /// <returns>Character memory block beyond given trim string</returns>
     public static ReadOnlyMemory<char> TrimStart(this ReadOnlyMemory<char> str, ReadOnlySpan<char> chrs)
-        => str.Slice(str.Span.TrimStart(chrs).Length - str.Length);
+        => str.Slice(str.Length - str.Span.TrimStart(chrs).Length);
 
     /// <summary>
     /// Returns character memory block before given trim string
@@ -371,10 +404,11 @@ public static class BufferExtensions
 
 #endif
 
-#if !NETCOREAPP
-
-    /// <summary>
-    /// </summary>
+#if NETCOREAPP
+    /// <summary>Appends a block of characters to the builder.</summary>
+    public static StringBuilder Append(this StringBuilder sb, ReadOnlyMemory<char> value) => sb.Append(value.Span);
+#else
+    /// <summary>Appends a block of characters to the builder.</summary>
     public static StringBuilder Append(this StringBuilder sb, ReadOnlyMemory<char> value)
     {
         if (MemoryMarshal.TryGetString(value, out var text, out var start, out var length))
@@ -394,7 +428,7 @@ public static class BufferExtensions
     /// <param name="chrs">Characters to trim</param>
     /// <returns>Character memory block beyond given trim characters</returns>
     public static ReadOnlyMemory<char> TrimStartAny(this ReadOnlyMemory<char> str, char[] chrs)
-        => str.Slice(str.Span.TrimStartAny(chrs).Length - str.Length);
+        => str.Slice(str.Length - str.Span.TrimStartAny(chrs).Length);
 
     /// <summary>
     /// Returns character memory block before given trim characters
@@ -654,8 +688,7 @@ public static class BufferExtensions
 
 #endif
 
-#if !NETCOREAPP && !NETSTANDARD && !NET461_OR_GREATER
-
+    // The static signatures must also exist on targets that supply LINQ extensions.
     /// <summary>
     /// Appends an item to an enumeration
     /// </summary>
@@ -663,7 +696,11 @@ public static class BufferExtensions
     /// <param name="values">Source enumeration</param>
     /// <param name="value">Item to append</param>
     /// <returns>New enumeration with item appended</returns>
-    public static IEnumerable<T> Append<T>(this IEnumerable<T> values, T value)
+    public static IEnumerable<T> Append<T>(
+#if NETFRAMEWORK && !NET471_OR_GREATER
+        this
+#endif
+        IEnumerable<T> values, T value)
     {
         foreach (var v in values)
         {
@@ -680,7 +717,11 @@ public static class BufferExtensions
     /// <param name="values">Source enumeration</param>
     /// <param name="value">Item to prepend</param>
     /// <returns>New enumeration with item prepended</returns>
-    public static IEnumerable<T> Prepend<T>(this IEnumerable<T> values, T value)
+    public static IEnumerable<T> Prepend<T>(
+#if NETFRAMEWORK && !NET471_OR_GREATER
+        this
+#endif
+        IEnumerable<T> values, T value)
     {
         yield return value;
 
@@ -689,8 +730,6 @@ public static class BufferExtensions
             yield return v;
         }
     }
-
-#endif
 
     /// <summary>
     /// </summary>
@@ -712,7 +751,6 @@ public static class BufferExtensions
     public static string[] Split(this string str, string separator, StringSplitOptions options = StringSplitOptions.None)
         => str.Split([separator], options);
 
-#if !NETSTANDARD2_1_OR_GREATER && !NETCOREAPP
     /// <summary>
     /// </summary>
     public static bool Contains(this string str, char chr)
@@ -737,7 +775,6 @@ public static class BufferExtensions
     /// </summary>
     public static bool EndsWith(this string str, char chr)
         => str is not null && str.Length > 0 && str[str.Length - 1] == chr;
-#endif
 
 #if NET46_OR_GREATER || NETSTANDARD || NETCOREAPP
 
@@ -1043,7 +1080,7 @@ public static class BufferExtensions
 
 #endif
 
-#if !NET6_0_OR_GREATER
+    // Retain FirstOrDefault semantics for callers compiled against the older overloads.
     /// <summary>Returns the maximum value in a generic sequence according to a specified key selector function.</summary>
     /// <typeparam name="TSource">The type of the elements of <paramref name="source" />.</typeparam>
     /// <typeparam name="TKey">The type of key to compare elements by.</typeparam>
@@ -1055,7 +1092,11 @@ public static class BufferExtensions
     /// <remarks>
     /// <para>If <typeparamref name="TKey" /> is a reference type and the source sequence is empty or contains only values that are <see langword="null" />, this method returns <see langword="null" />.</para>
     /// </remarks>
-    public static TSource? MaxBy<TSource, TKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector)
+    public static TSource? MaxBy<TSource, TKey>(
+#if !NET6_0_OR_GREATER
+        this
+#endif
+        IEnumerable<TSource> source, Func<TSource, TKey> keySelector)
         => source.OrderByDescending(keySelector).FirstOrDefault();
 
     /// <summary>Returns the maximum value in a generic sequence according to a specified key selector function.</summary>
@@ -1070,12 +1111,20 @@ public static class BufferExtensions
     /// <remarks>
     /// <para>If <typeparamref name="TKey" /> is a reference type and the source sequence is empty or contains only values that are <see langword="null" />, this method returns <see langword="null" />.</para>
     /// </remarks>
-    public static TSource? MaxBy<TSource, TKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector, IComparer<TKey>? comparer)
+    public static TSource? MaxBy<TSource, TKey>(
+#if !NET6_0_OR_GREATER
+        this
+#endif
+        IEnumerable<TSource> source, Func<TSource, TKey> keySelector, IComparer<TKey>? comparer)
         => source.OrderByDescending(keySelector, comparer).FirstOrDefault();
 
     /// <summary>
     /// </summary>
-    public static TSource? MinBy<TSource, TKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector)
+    public static TSource? MinBy<TSource, TKey>(
+#if !NET6_0_OR_GREATER
+        this
+#endif
+        IEnumerable<TSource> source, Func<TSource, TKey> keySelector)
         => source.OrderBy(keySelector).FirstOrDefault();
 
     /// <summary>Returns the maximum value in a generic sequence according to a specified key selector function.</summary>
@@ -1090,9 +1139,12 @@ public static class BufferExtensions
     /// <remarks>
     /// <para>If <typeparamref name="TKey" /> is a reference type and the source sequence is empty or contains only values that are <see langword="null" />, this method returns <see langword="null" />.</para>
     /// </remarks>
-    public static TSource? MinBy<TSource, TKey>(this IEnumerable<TSource> source, Func<TSource, TKey> keySelector, IComparer<TKey>? comparer)
-        => source.OrderBy(keySelector, comparer).FirstOrDefault();
+    public static TSource? MinBy<TSource, TKey>(
+#if !NET6_0_OR_GREATER
+        this
 #endif
+        IEnumerable<TSource> source, Func<TSource, TKey> keySelector, IComparer<TKey>? comparer)
+        => source.OrderBy(keySelector, comparer).FirstOrDefault();
 
 #if NET6_0_OR_GREATER
     /// <summary>
@@ -1164,7 +1216,10 @@ public static class BufferExtensions
     public static void ReturnArray<T>(T[] _) { }
 #endif
 
-#if NET45_OR_GREATER || (NETSTANDARD && !NETSTANDARD2_1_OR_GREATER)
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP
+    /// <summary>Appends a span of characters to the builder.</summary>
+    public static StringBuilder Append(this StringBuilder sb, ReadOnlySpan<char> span) => sb.Append(span);
+#elif NET45_OR_GREATER || NETSTANDARD
     /// <summary>
     /// </summary>
     /// <param name="sb"></param>
@@ -1174,7 +1229,9 @@ public static class BufferExtensions
         => sb.Append(span.ToString());
 #endif
 
-#if (NET46_OR_GREATER || NETSTANDARD) && !NET6_0_OR_GREATER
+#if NET46_OR_GREATER || NETSTANDARD || NETCOREAPP
+    // Keep the original packed byte layout for older binaries. The framework's
+    // SafeBuffer instance methods can use a different stride for unaligned structs.
     /// <summary>
     /// </summary>
     /// <typeparam name="T"></typeparam>

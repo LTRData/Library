@@ -8,6 +8,7 @@ using ByteCollection = System.Collections.Generic.ICollection<byte>;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using LTRData.Extensions.Buffers;
@@ -341,6 +342,18 @@ public static class HexExtensions
         ToHexString(Buffers.BufferExtensions.AsReadOnlyBytes(source));
 #endif
 
+#if NET45_OR_GREATER || NETSTANDARD || NETCOREAPP
+    // Older builds used ICollection<byte>. Keep these callable without introducing
+    // competing extensions for collections that implement both interfaces.
+    /// <summary>Formats a byte collection as hexadecimal.</summary>
+    [OverloadResolutionPriority(-1)]
+    public static string? ToHexString(ICollection<byte> data) => ToHexString((IEnumerable<byte>)data);
+
+    /// <summary>Formats a byte collection as hexadecimal with a delimiter.</summary>
+    [OverloadResolutionPriority(-1)]
+    public static string? ToHexString(ICollection<byte> data, string? delimiter) => ToHexString((IEnumerable<byte>)data, delimiter);
+#endif
+
     /// <summary>
     /// </summary>
     public static string? ToHexString(this ByteCollection data) => data.ToHexString(null);
@@ -405,7 +418,7 @@ public static class HexExtensions
 
         foreach (var b in data)
         {
-            if (delimiter is not null && buffer.Length < capacity)
+            if (delimiter is not null && ptr > 0)
             {
                 delimiter.CopyTo(0, buffer, ptr, delimiter.Length);
                 ptr += delimiter.Length;

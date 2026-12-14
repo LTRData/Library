@@ -56,7 +56,23 @@ public static class AsyncCompatExtensions
     public static Task<IEnumerable<T>> EmptyEnumerationCompletedTask<T>() => Immuatables<T>.EmptyEnumerationCompletedTask;
 #endif
 
-#if NET45_OR_GREATER || NETSTANDARD || (NETCOREAPP && !NET6_0_OR_GREATER)
+#if NET6_0_OR_GREATER
+    /// <summary>Waits for the task or cancellation.</summary>
+    public static Task WaitAsync(this Task task, CancellationToken cancellationToken)
+        => task.WaitAsync(cancellationToken);
+
+    /// <summary>Waits for the task, timeout or cancellation.</summary>
+    public static Task WaitAsync(this Task task, TimeSpan timeout, CancellationToken cancellationToken)
+        => task.WaitAsync(timeout, cancellationToken);
+
+    /// <summary>Waits for the result or cancellation.</summary>
+    public static Task<T> WaitAsync<T>(this Task<T> task, CancellationToken cancellationToken)
+        => task.WaitAsync(cancellationToken);
+
+    /// <summary>Waits for the result, timeout or cancellation.</summary>
+    public static Task<T> WaitAsync<T>(this Task<T> task, TimeSpan timeout, CancellationToken cancellationToken)
+        => task.WaitAsync(timeout, cancellationToken);
+#elif NET45_OR_GREATER || NETSTANDARD || NETCOREAPP
     /// <summary>
     /// </summary>
     /// <param name="task"></param>
@@ -238,7 +254,11 @@ public static class AsyncCompatExtensions
 
 #endif
 
-#if NET45_OR_GREATER || NETSTANDARD || (NETCOREAPP && !NET8_0_OR_GREATER)
+#if NET8_0_OR_GREATER
+    /// <summary>Requests cancellation and waits for callbacks to finish.</summary>
+    public static Task CancelAsync(this CancellationTokenSource cancellationTokenSource)
+        => cancellationTokenSource.CancelAsync();
+#elif NET45_OR_GREATER || NETSTANDARD || NETCOREAPP
     /// <summary>
     /// </summary>
     /// <param name="cancellationTokenSource"></param>

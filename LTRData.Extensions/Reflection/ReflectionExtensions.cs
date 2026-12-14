@@ -43,7 +43,15 @@ public static class ReflectionExtensions
 
 #endif
 
-#if NET35_OR_GREATER && !NET45_OR_GREATER
+#if NET45_OR_GREATER || NETSTANDARD || NETCOREAPP
+    /// <summary>Returns the first matching attribute, or null if none exists.</summary>
+    public static T? GetCustomAttribute<T>(MemberInfo MemberInfo, bool Inherit) where T : Attribute
+        => GetCustomAttributes<T>(MemberInfo, Inherit).FirstOrDefault();
+
+    /// <summary>Returns the matching attributes for a member.</summary>
+    public static IEnumerable<T> GetCustomAttributes<T>(MemberInfo MemberInfo, bool inherit) where T : Attribute
+        => MemberInfo.GetCustomAttributes(typeof(T), inherit).Cast<T>();
+#else
     /// <summary>
     /// Returns a custom attribute object for a type or member.
     /// </summary>

@@ -23,7 +23,23 @@ public static class WebExtensions
 
 #endif
 
-#if !NET5_0_OR_GREATER
+#if NET5_0_OR_GREATER
+    // Preserve the entry points referenced by clients compiled for .NET Standard.
+    public static Task<Stream> GetStreamAsync(this HttpClient httpClient, string uri, CancellationToken cancellationToken)
+        => httpClient.GetStreamAsync(uri, cancellationToken);
+
+    public static Task<Stream> GetStreamAsync(this HttpClient httpClient, Uri uri, CancellationToken cancellationToken)
+        => httpClient.GetStreamAsync(uri, cancellationToken);
+
+    public static Task<byte[]> ReadAsByteArrayAsync(this HttpContent httpClient, CancellationToken cancellationToken)
+        => httpClient.ReadAsByteArrayAsync(cancellationToken);
+
+    public static Task<Stream> ReadAsStreamAsync(this HttpContent httpClient, CancellationToken cancellationToken)
+        => httpClient.ReadAsStreamAsync(cancellationToken);
+
+    public static Task<string> ReadAsStringAsync(this HttpContent httpClient, CancellationToken cancellationToken)
+        => httpClient.ReadAsStringAsync(cancellationToken);
+#else
     public static Task<Stream> GetStreamAsync(this HttpClient httpClient, string uri, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
